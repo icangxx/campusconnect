@@ -102,26 +102,30 @@ Expect HTTP 200 from health, HTTP 401 from the unauthenticated profile request, 
 
 ## 4. Deploy Flutter Web to Vercel
 
-Use Flutter 3.41 or newer with Dart 3.11 or newer, as required by the current lockfile. Use Flutter 3.41.9 to match the development SDK. Create a Vercel project with **Other** as its framework preset. Deploy the compiled site with the Vercel CLI from the build directory. Use the project root as the output, with empty install and build overrides. The supplied Vercel routing config serves existing files first and falls back to `index.html` for extensionless client routes. [Flutter web build](https://docs.flutter.dev/deployment/web) · [Vercel build settings](https://vercel.com/docs/builds/configure-a-build)
+The production frontend is https://campusconnect-web-khaki.vercel.app. Flutter uses the Railway API at `https://campusconnect-production-1308f3c0.up.railway.app/api/v1`. The script builds locally, creates a static Vercel Build Output API directory from `build/web/`, and uploads that output. Keep the Vercel framework preset Other and the install and build overrides empty. [Vercel prebuilt deployments](https://vercel.com/docs/cli/deploy)
 
-Run from the repository root in PowerShell and substitute the actual Railway HTTPS domain.
-
-```powershell
-Set-Location campusconnect_mobile
-flutter pub get
-flutter build web --release --dart-define=BASE_URL=https://campusconnect-api.example.com/api/v1
-Copy-Item vercel.json build/web/vercel.json -Force
-```
-
-Start the next commands only after the build succeeds. Link the output directory to the intended Vercel project. If a later build removes the Vercel link metadata, link the output directory again.
+Run from `campusconnect_mobile/` in PowerShell. The lockfile requires Flutter 3.41 or newer with Dart 3.11 or newer. This deployment used Flutter 3.41.9.
 
 ```powershell
-npx.cmd vercel login
-npx.cmd vercel link --cwd build/web
-npx.cmd vercel deploy --prod --cwd build/web
+# One-time setup on an unlinked machine.
+npm.cmd install -g vercel
+vercel.cmd whoami
+# If whoami reports that you are signed out, run vercel.cmd login.
+vercel.cmd link --project campusconnect-web
+
+# Build and publish a production update.
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ./scripts/deploy-vercel.ps1
 ```
 
-Add the stable Vercel production origin to Railway's CORS allowlist if its final value differs from the example. Test browser sign-in, page reload, and an authenticated API request. Changing the API URL requires a new build because `BASE_URL` is compiled into the client. Only use a public API URL in the define. [Vercel CLI deploy](https://vercel.com/docs/cli/deploy)
+Use `-BuildOnly` to check and stage the frontend locally. Use `-UseExistingBuild` after a successful manual production build to verify and publish the existing output. The script checks the compiled API URL before staging. Flutter Web keeps its hash URL strategy, such as `/#/login`. Vercel also serves the entry point for extensionless paths and returns 404 for missing static assets. Entry points and the main JavaScript bundle are revalidated on each visit.
+
+Set the following value on the Railway Laravel service, preserving any other approved origins already configured.
+
+```dotenv
+CORS_ALLOWED_ORIGINS=http://localhost:63770,https://campusconnect-web-khaki.vercel.app
+```
+
+After applying the Railway change, repeat the preflight check with the Vercel origin. Test browser refresh, navigation, and authenticated API requests with an approved test account. Sign-in issues a new token and revokes prior tokens for that account.
 
 ## 5. Build and publish an Android APK
 
