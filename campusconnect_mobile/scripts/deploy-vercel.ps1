@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$apiUrl = 'https://campusconnect-production-1308f3c0.up.railway.app/api/v1'
+$apiUrl = 'https://campusconnect-production-a86f09bb.up.railway.app/api/v1'
 $appRoot = Split-Path -Parent $PSScriptRoot
 
 function Invoke-Checked {

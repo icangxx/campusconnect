@@ -64,14 +64,14 @@ APP_ENV=production
 CORS_ALLOWED_ORIGINS=http://localhost:63770
 ```
 
-The origin must match the browser address exactly, including the port and scheme. Use the Flutter Web origin without a trailing slash or path. To keep that port across runs, start Flutter with `flutter run -d chrome --web-port=63770 --dart-define=BASE_URL=https://campusconnect-production-1308f3c0.up.railway.app/api/v1`. When Vercel is available, add its exact HTTPS origin to the comma-separated list. Keep the localhost entry only while developers need it. Native Flutter clients send bearer tokens without relying on browser CORS.
+The origin must match the browser address exactly, including the port and scheme. Use the Flutter Web origin without a trailing slash or path. To keep that port across runs, start Flutter with `flutter run -d chrome --web-port=63770 --dart-define=BASE_URL=https://campusconnect-production-a86f09bb.up.railway.app/api/v1`. When Vercel is available, add its exact HTTPS origin to the comma-separated list. Keep the localhost entry only while developers need it. Native Flutter clients send bearer tokens without relying on browser CORS.
 
 Apply the Railway variable changes and redeploy the approved revision. The Docker build and startup script leave Laravel configuration uncached. If a custom deployment caches configuration, clear the existing cache with `php artisan config:clear` in the running container using the current service variables. If caching is enabled in that workflow, rebuild it with `php artisan config:cache` after the variables are available. For local `.env` edits, run `php artisan config:clear` if configuration was previously cached. [Laravel configuration caching](https://laravel.com/docs/11.x/configuration#configuration-caching)
 
 Run the preflight against the active Railway deployment after applying the change.
 
 ```powershell
-curl.exe -i -X OPTIONS "https://campusconnect-production-1308f3c0.up.railway.app/api/v1/auth/register" -H "Origin: http://localhost:63770" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type,authorization"
+curl.exe -i -X OPTIONS "https://campusconnect-production-a86f09bb.up.railway.app/api/v1/auth/register" -H "Origin: http://localhost:63770" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type,authorization"
 ```
 
 Expect HTTP 204 with `Access-Control-Allow-Origin: http://localhost:63770`, `POST` in `Access-Control-Allow-Methods`, and both requested headers in `Access-Control-Allow-Headers`. A 204 without the matching allow-origin header still fails in Chrome.
@@ -102,7 +102,7 @@ Expect HTTP 200 from health, HTTP 401 from the unauthenticated profile request, 
 
 ## 4. Deploy Flutter Web to Vercel
 
-The production frontend is https://campusconnect-web-khaki.vercel.app. Flutter uses the Railway API at `https://campusconnect-production-1308f3c0.up.railway.app/api/v1`. The script builds locally, creates a static Vercel Build Output API directory from `build/web/`, and uploads that output. Keep the Vercel framework preset Other and the install and build overrides empty. [Vercel prebuilt deployments](https://vercel.com/docs/cli/deploy)
+The production frontend is https://campusconnect-manlino.vercel.app. Flutter uses the Railway API at `https://campusconnect-production-a86f09bb.up.railway.app/api/v1`. The script builds locally, creates a static Vercel Build Output API directory from `build/web/`, and uploads that output. Keep the Vercel framework preset Other and the install and build overrides empty. [Vercel prebuilt deployments](https://vercel.com/docs/cli/deploy)
 
 Run from `campusconnect_mobile/` in PowerShell. The lockfile requires Flutter 3.41 or newer with Dart 3.11 or newer. This deployment used Flutter 3.41.9.
 
@@ -122,7 +122,7 @@ Use `-BuildOnly` to check and stage the frontend locally. Use `-UseExistingBuild
 Set the following value on the Railway Laravel service, preserving any other approved origins already configured.
 
 ```dotenv
-CORS_ALLOWED_ORIGINS=http://localhost:63770,https://campusconnect-web-khaki.vercel.app
+CORS_ALLOWED_ORIGINS=http://localhost:63770,https://campusconnect-manlino.vercel.app
 ```
 
 After applying the Railway change, repeat the preflight check with the Vercel origin. Test browser refresh, navigation, and authenticated API requests with an approved test account. Sign-in issues a new token and revokes prior tokens for that account.
