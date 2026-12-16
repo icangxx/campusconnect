@@ -196,40 +196,6 @@ class _LoginScreenState extends State<LoginScreen> {
 
               const SizedBox(height: 20),
 
-              // Quick login helper chips for testing
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 8,
-                children: [
-                  ActionChip(
-                    avatar: const Icon(Icons.person, size: 16),
-                    label: const Text('Student'),
-                    onPressed: () {
-                      _emailController.text = 'student@university.edu';
-                      _passwordController.text = 'password123';
-                    },
-                  ),
-                  ActionChip(
-                    avatar: const Icon(Icons.school, size: 16),
-                    label: const Text('Faculty'),
-                    onPressed: () {
-                      _emailController.text = 'msantos@university.edu';
-                      _passwordController.text = 'faculty@2025';
-                    },
-                  ),
-                  ActionChip(
-                    avatar: const Icon(Icons.security, size: 16),
-                    label: const Text('Admin'),
-                    onPressed: () {
-                      _emailController.text = 'admin@university.edu';
-                      _passwordController.text = 'admin@2025';
-                    },
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
               // Register link
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
